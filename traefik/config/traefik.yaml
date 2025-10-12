@@ -1,0 +1,40 @@
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+api:
+  dashboard: true
+  insecure: false
+
+entryPoints:
+  web:
+    address: :80
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  websecure:
+    address: :443
+
+serversTransport:
+  insecureSkipVerify: true
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+  kubernetesCRD: {}
+  kubernetesIngress:
+    ingressClass: traefik
+
+certificatesResolvers:
+  cloudflare:
+    acme:
+      email: acc.saime.d@gmail.com
+      storage: /acme/acme.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers:
+          - 1.1.1.1:53
+          - 1.0.0.1:53

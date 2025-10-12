@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infrabot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: infrabot
+  template:
+    metadata:
+      labels:
+        app: infrabot
+    spec:
+      containers:
+        - name: infrabot
+          image: ghcr.io/nice-pea/infrabot:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: infrabot-config
+                  key: PORT
+          envFrom:
+            - secretRef:
+                name: infrabot-secrets
+          args:
+            - --tgtoken
+            - $(TG_TOKEN)
+            - --port
+            - $(PORT)
+            - --chat-id
+            - $(CHAT_ID)
+            - --topic
+            - $(TOPIC)
+            - --gh-secret
+            - $(GH_SECRET)
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 1
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

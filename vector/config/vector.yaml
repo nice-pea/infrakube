@@ -1,0 +1,27 @@
+sources:
+  kubernetes_logs:
+    type: kubernetes_logs
+    auto_partial_merge: true
+
+transforms:
+  enrich:
+    type: remap
+    inputs:
+      - kubernetes_logs
+    source: |
+      .labels.app = .kubernetes.pod_labels.app ?? .kubernetes.pod_name
+      .labels.namespace = .kubernetes.namespace
+      .labels.container = .kubernetes.container_name
+
+sinks:
+  loki:
+    type: loki
+    inputs:
+      - enrich
+    endpoint: http://loki.observability.svc:3100
+    encoding:
+      codec: json
+    labels:
+      app: "{{ labels.app }}"
+      namespace: "{{ labels.namespace }}"
+      container: "{{ labels.container }}"

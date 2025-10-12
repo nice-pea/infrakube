@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: npchat
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+configMapGenerator:
+  - name: npchat-config
+    behavior: merge
+    literals:
+      - OAUTH_GOOGLE_CALLBACK=https://api.npchat.dsaime.ru/oauth/google/callback
+      - OAUTH_GITHUB_CALLBACK=https://api.npchat.dsaime.ru/oauth/github/callback
+secretGenerator:
+  - name: npchat-secrets
+    literals:
+      - PGSQL_DSN=postgres://user:password@postgres:5432/npchat?sslmode=disable
+      - OAUTH_GOOGLE_KEY=changeme
+      - OAUTH_GOOGLE_SECRET=changeme
+      - OAUTH_GITHUB_KEY=changeme
+      - OAUTH_GITHUB_SECRET=changeme
+      - AUTH_JWT_SECRET=changeme
+generatorOptions:
+  disableNameSuffixHash: true

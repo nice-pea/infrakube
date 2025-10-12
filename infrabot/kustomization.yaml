@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: infra
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+secretGenerator:
+  - name: infrabot-secrets
+    literals:
+      - TG_TOKEN=changeme
+      - CHAT_ID=changeme
+      - TOPIC=changeme
+      - GH_SECRET=changeme
+configMapGenerator:
+  - name: infrabot-config
+    literals:
+      - PORT=8080
+generatorOptions:
+  disableNameSuffixHash: true

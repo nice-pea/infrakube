@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: infra
+resources:
+  - serviceaccount.yaml
+  - clusterrole.yaml
+  - clusterrolebinding.yaml
+  - deployment.yaml
+  - service.yaml
+  - pvc.yaml
+  - middlewares.yaml
+  - ingressroute-dashboard.yaml
+configMapGenerator:
+  - name: traefik-static-config
+    files:
+      - traefik.yaml=config/traefik.yaml
+secretGenerator:
+  - name: traefik-dashboard-auth
+    files:
+      - users=auth/traefik
+  - name: loki-basic-auth
+    files:
+      - users=auth/loki
+  - name: traefik-env
+    literals:
+      - CF_API_EMAIL=changeme@example.com
+      - CF_DNS_API_TOKEN=changeme
+generatorOptions:
+  disableNameSuffixHash: true

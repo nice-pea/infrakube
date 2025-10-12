@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traefik
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traefik
+  template:
+    metadata:
+      labels:
+        app: traefik
+    spec:
+      serviceAccountName: traefik
+      containers:
+        - name: traefik
+          image: traefik:v3.3.5
+          args:
+            - --providers.file.directory=/etc/traefik/dynamic
+            - --providers.file.watch=true
+            - --providers.kubernetesingress
+            - --providers.kubernetescrd
+            - --entrypoints.web.address=:80
+            - --entrypoints.websecure.address=:443
+            - --api.dashboard=true
+            - --accesslog
+            - --certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare
+            - --certificatesresolvers.cloudflare.acme.email=$(CF_API_EMAIL)
+            - --certificatesresolvers.cloudflare.acme.storage=/acme/acme.json
+          ports:
+            - name: web
+              containerPort: 80
+            - name: websecure
+              containerPort: 443
+          envFrom:
+            - secretRef:
+                name: traefik-env
+          volumeMounts:
+            - name: static-config
+              mountPath: /etc/traefik/traefik.yaml
+              subPath: traefik.yaml
+            - name: dynamic-config
+              mountPath: /etc/traefik/dynamic
+            - name: acme
+              mountPath: /acme
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: web
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: web
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: 1
+              memory: 1Gi
+      volumes:
+        - name: static-config
+          configMap:
+            name: traefik-static-config
+        - name: dynamic-config
+          emptyDir: {}
+        - name: acme
+          persistentVolumeClaim:
+            claimName: traefik-acme

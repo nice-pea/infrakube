@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - pvc.yaml
+configMapGenerator:
+  - name: grafana-config
+    behavior: merge
+    literals: []
+secretGenerator:
+  - name: grafana-env
+    literals:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=ChangeMe123!
+generatorOptions:
+  disableNameSuffixHash: true
